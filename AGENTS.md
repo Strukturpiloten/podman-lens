@@ -130,34 +130,16 @@ checkout and must not perform those writes.
 
 ## Agent roles and verification
 
-Use [`presentation_worker`](.codex/agents/presentation-worker.toml) with `gpt-6.1-terra` and
-`medium` reasoning for bounded documentation, website presentation, visual inspection, and small
-presentation fixes with explicit expected behavior. Escalate architecture, native-format semantics,
-security, migrations, and ambiguous changes to a Sol agent. A Sol reviewer independently checks the
-result; Terra does not replace required review or complete gates. Task-specific Terra effort may be
-`medium`, `high`, or `xhigh`. This role grants no additional permissions or browser/API mutation,
-publication, or deployment authority. The allocation follows [OpenAI model guidance](https://learn.chatgpt.com/docs/model-selection)
-and [Terra capabilities](https://developers.openai.com/api/docs/models/gpt-6.1-terra); compare
-representative results rather than assuming superiority.
-Start a new trusted project session to load changed role definitions; editing TOML does not switch
-already running agents.
-
-Model defaults belong in [`.codex/config.toml`](.codex/config.toml); task-specific models and
-reasoning belong in [`.codex/agents/`](.codex/agents/). The primary manager always uses
-`gpt-6-sol` with `xhigh` reasoning. Default subagents use `gpt-6.2-sol` with `medium` reasoning.
-Implementation, specification research, and independent review use `gpt-6.2-sol` with `high`
-reasoning; check-only verification uses `gpt-6-luna` with `high` reasoning. Task-specific subagents
-may use `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`, or `gpt-6.2-astra` with `medium`,
-`high`, or `xhigh` reasoning. Reserve Astra for particularly difficult tasks. Use Luna for
-bounded read-only exploration and Sol for difficult failure diagnosis. These model settings do not
-expand workspace scope or grant additional permissions.
+BoxFerry owns primary-agent and worker-role definitions and model selection. Follow
+[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification)
+when assigning agents to PodmanLens work.
 
 - Delegate bounded tasks when independent work can usefully proceed in parallel. Define the shared
   contract and explicit repository, checkout, and file ownership before delegation.
 - Use up to eight concurrent subagents plus the primary manager (nine agents in total), subject to
   the session's actual runtime limit. Eight is a ceiling, not a target or eight distinct roles:
   subagents may use the same role for independent tasks. Do not create nested agents to evade the
-  limit. `agents.max_concurrent_threads_per_session` excludes the primary manager.
+  limit.
 - Never run two writers in one checkout. Use separate assigned repositories or worktrees for
   concurrent implementation. Research and review remain read-only.
 - The reviewer checks the original requirements and independent expected results, not just agreement

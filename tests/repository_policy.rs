@@ -1538,80 +1538,27 @@ fn devcontainer_persists_private_github_cli_configuration() -> Result<(), std::i
 }
 
 #[test]
-fn agent_roles_are_explicit() -> Result<(), Box<dyn std::error::Error>> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let config = fs::read_to_string(root.join(".codex/config.toml"))?;
-    for required in [
-        "# Workspace defaults; keep primary-session overrides aligned with Sol/xhigh.",
-        "model = \"gpt-6-sol\"",
-        "model_reasoning_effort = \"xhigh\"",
-        "This limit excludes the primary manager: eight subagents means nine agents in total.",
-        "max_concurrent_threads_per_session = 8",
-        "default_subagent_model = \"gpt-6.2-sol\"",
-        "default_subagent_reasoning_effort = \"medium\"",
-    ] {
-        assert!(config.contains(required), "missing agent default: {required}");
-    }
-    for (role, model, effort, sandbox) in [
-        ("implementation-worker", "gpt-6.2-sol", "high", "workspace-write"),
-        ("specification-researcher", "gpt-6.2-sol", "high", "read-only"),
-        ("reviewer", "gpt-6.2-sol", "high", "read-only"),
-        ("presentation-worker", "gpt-6.1-terra", "medium", "workspace-write"),
-        ("verifier", "gpt-6-luna", "high", "workspace-write"),
-    ] {
-        let text = fs::read_to_string(root.join(format!(".codex/agents/{role}.toml")))?;
-        for (key, value) in [
-            ("model", model),
-            ("model_reasoning_effort", effort),
-            ("sandbox_mode", sandbox),
-        ] {
-            assert!(
-                text.contains(&format!("{key} = \"{value}\"")),
-                "{role}: incorrect {key}"
-            );
-        }
-    }
-    let presentation = fs::read_to_string(root.join(".codex/agents/presentation-worker.toml"))?;
-    for required in [
-        "explicit file ownership",
-        "Escalate architecture, native-format semantics, security, migrations",
-        "Browser and application inspection is read-only",
-        "Git or GitHub writes",
-        "A Sol reviewer independently checks the original requirements",
-    ] {
-        assert!(
-            presentation.contains(required),
-            "missing presentation boundary: {required}"
-        );
-    }
-    let reviewer = fs::read_to_string(root.join(".codex/agents/reviewer.toml"))?;
-    assert!(reviewer.contains("original user requirements"));
-    assert!(reviewer.contains("independent expected results"));
-    let verifier = fs::read_to_string(root.join(".codex/agents/verifier.toml"))?;
-    assert!(verifier.contains("./scripts/check-all.sh --check"));
-    assert!(verifier.contains("never run the default formatting gate"));
-    assert!(verifier.contains("Escalate difficult failure diagnosis to a gpt-6.2-sol agent"));
-    let instructions = fs::read_to_string(root.join("AGENTS.md"))?;
-    assert!(instructions.contains("`gpt-6-sol` with `xhigh` reasoning"));
-    let policy = instructions.split_whitespace().collect::<Vec<_>>().join(" ");
-    for required in [
-        "Default subagents use `gpt-6.2-sol` with `medium` reasoning",
-        "review use `gpt-6.2-sol` with `high` reasoning",
-        "check-only verification uses `gpt-6-luna` with `high` reasoning",
-        "Task-specific subagents may use `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`, or `gpt-6.2-astra` with `medium`, `high`, or `xhigh` reasoning",
-        "Reserve Astra for particularly difficult tasks",
-        "up to eight concurrent subagents plus the primary manager (nine agents in total)",
-        "Eight is a ceiling, not a target or eight distinct roles",
-        "subagents may use the same role for independent tasks",
-        "Do not create nested agents to evade the limit",
-        "`agents.max_concurrent_threads_per_session` excludes the primary manager",
-        "at most one complete gate or heavy runtime suite",
-    ] {
-        assert!(policy.contains(required), "missing agent policy: {required}");
-    }
-    let testing = fs::read_to_string(root.join("docs/testing.md"))?;
-    assert!(testing.contains("authority is in [`AGENTS.md`](../AGENTS.md)"));
-    assert!(testing.contains("the primary owns final validation"));
+fn boxferry_owns_agent_definitions() -> Result<(), std::io::Error> {
+    let instructions = fs::read_to_string("AGENTS.md")?;
+    assert!(
+        instructions
+            .contains("https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification")
+    );
+    assert!(
+        !Path::new(".codex/config.toml").exists(),
+        "the retired local agent defaults must stay removed"
+    );
+    let agents = Path::new(".codex/agents");
+    assert!(
+        !agents.exists() || fs::read_dir(agents)?.next().is_none(),
+        "worker definitions belong in BoxFerry"
+    );
+    assert!(instructions.contains("up to eight concurrent subagents plus the primary manager (nine agents in total)"));
+    assert!(instructions.contains("at most one complete gate or heavy runtime suite"));
+
+    let testing = fs::read_to_string("docs/testing.md")?;
+    assert!(testing.contains("../AGENTS.md#agent-roles-and-verification"));
+    assert!(testing.contains("the primary owns final"));
     assert!(testing.contains("`./scripts/check-all.sh --check`"));
     Ok(())
 }

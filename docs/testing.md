@@ -170,8 +170,9 @@ public compatibility guidance together; keep mutable row counts out of prose.
 
 ## Agent-assisted verification
 
-[Role settings](../.codex/) define verification; authority is in [`AGENTS.md`](../AGENTS.md). Verifiers run
-`./scripts/check-all.sh --check`; the primary owns final validation. Neither authorizes publication.
+[PodmanLens agent guidance](../AGENTS.md#agent-roles-and-verification) links to the canonical
+BoxFerry role definitions. Verifiers run `./scripts/check-all.sh --check`; the primary owns final
+validation. Neither authorizes publication.
 Shell-runner tests target Linux; macOS has no runner evidence.
 
 The fuller BoxFerry consumer remains ignored and cannot discover an ambient socket. Invoke it

@@ -13,7 +13,6 @@ keywords = ["containers", "deployment", "libpod", "podman", "rest-api"]
 categories = ["api-bindings", "config"]
 include = [
   "/.cargo/**",
-  "/.codex/**",
   "/.devcontainer/**",
   "/.editorconfig",
   "/.github/**",

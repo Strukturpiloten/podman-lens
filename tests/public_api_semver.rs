@@ -169,7 +169,10 @@ fn unsupported_purpose_and_allowance_arguments_stop_before_delegation() -> Resul
             recorded.is_none(),
             "invalid adapter input must never call the shared helper"
         );
-        assert!(output.stdout.is_empty());
+        assert!(
+            output.stdout.is_empty(),
+            "invalid wrapper arguments must produce no stdout"
+        );
         assert!(String::from_utf8_lossy(&output.stderr).contains("Usage:"));
     }
     Ok(())

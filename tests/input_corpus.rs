@@ -171,7 +171,7 @@ fn corpus_manifest_verifies_fixed_provenance_and_hashes() -> Result<(), Box<dyn 
         assert_eq!(artifact.commit.len(), 40);
         assert!(artifact.commit.bytes().all(|byte| byte.is_ascii_hexdigit()));
         assert!(artifact.source_url.starts_with("https://"));
-        assert!(!artifact.coverage.is_empty());
+        assert!(!artifact.coverage.is_empty(), "each artifact must declare coverage");
         let bytes = fs::read(corpus_root().join(&artifact.artifact))?;
         if artifact.artifact.starts_with("complex-") {
             let cassette: Value = serde_json::from_slice(&bytes)?;
@@ -262,7 +262,8 @@ async fn rootless_and_rootful_corpus_cases_acquire_then_discover() -> Result<(),
             .section(ResourceKind::Pod)
             .expect("fixed pod section")
             .observations()
-            .is_empty()
+            .is_empty(),
+        "the rootless fixture must contain no pods"
     );
     let worker = &rootless
         .section(ResourceKind::Container)
@@ -565,7 +566,10 @@ async fn graph_boundary_corpus_is_deterministic_and_respects_crossing_rules() ->
     let mut all = DiscoveryRequest::new();
     all.select_all();
     let all_graph = discover(&graph_inventory, &all)?;
-    assert!(!all_graph.resolved_roots().is_empty());
+    assert!(
+        !all_graph.resolved_roots().is_empty(),
+        "selecting all must resolve a root"
+    );
     assert!(
         all_graph
             .findings()

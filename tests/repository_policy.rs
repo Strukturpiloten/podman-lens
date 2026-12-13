@@ -1390,7 +1390,7 @@ fn renovate_keeps_base_image_releases_and_digests_together() -> Result<(), std::
             let tag = block[1]
                 .strip_prefix("# release: ")
                 .ok_or_else(|| policy_error("missing image release annotation"))?;
-            assert!(!tag.is_empty());
+            assert!(!tag.is_empty(), "the image release annotation must name a tag");
             let prefix = format!("FROM {name}:{tag}@sha256:");
             let reference = block[2]
                 .strip_prefix(&prefix)

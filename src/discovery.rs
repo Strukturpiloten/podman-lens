@@ -167,13 +167,13 @@ impl DiscoveryRequest {
     }
 
     /// Returns explicit selector roots in deterministic order.
-    #[must_use]
+    #[must_use = "iterate over the returned selector roots to use them"]
     pub fn roots(&self) -> impl ExactSizeIterator<Item = &ResourceSelector> {
         self.roots.iter()
     }
 
     /// Returns label selector roots in deterministic order.
-    #[must_use]
+    #[must_use = "iterate over the returned label selector roots to use them"]
     pub fn label_roots(&self) -> impl ExactSizeIterator<Item = &LabelSelector> {
         self.label_selectors.iter()
     }
@@ -185,7 +185,7 @@ impl DiscoveryRequest {
     }
 
     /// Returns exact named network-boundary overrides in deterministic order.
-    #[must_use]
+    #[must_use = "iterate over the returned network boundary overrides to use them"]
     pub fn network_boundary_overrides(&self) -> impl ExactSizeIterator<Item = &str> {
         self.network_boundary_overrides.iter().map(String::as_str)
     }

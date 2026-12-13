@@ -148,7 +148,7 @@ impl LibpodHeaders {
     }
 
     /// Returns every header in input order.
-    #[must_use]
+    #[must_use = "iterate over the returned headers to use them"]
     pub fn iter(&self) -> impl ExactSizeIterator<Item = &LibpodHeader> {
         self.0.iter()
     }

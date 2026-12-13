@@ -768,13 +768,19 @@ async fn public_boxferry_adapter_scenario_is_deterministic() -> Result<(), Box<d
     )?;
     let intent = build_intent(&application, target)?;
     let planning = plan_deployment(&intent);
-    assert!(planning.findings().is_empty());
+    assert!(
+        planning.findings().is_empty(),
+        "adapter intent must plan without findings"
+    );
     let plan = planning
         .plan()
         .ok_or_else(|| io::Error::other("adapter intent must produce a plan"))?;
     assert_worker_precedes_application(plan)?;
     let rendering = render_deployment(plan);
-    assert!(rendering.findings().is_empty());
+    assert!(
+        rendering.findings().is_empty(),
+        "adapter plan must render without findings"
+    );
     let rendered = rendering
         .rendering()
         .ok_or_else(|| io::Error::other("adapter plan must render exactly"))?;

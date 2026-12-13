@@ -96,7 +96,7 @@ async fn valid_cassette_parses_and_replays_exact_requests_in_order() -> Result<(
     let ping_request = get("/libpod/_ping")?;
     let ping = transport.send(&ping_request).await?;
     assert_eq!(ping.status(), 200);
-    assert!(ping.body().is_empty());
+    assert!(ping.body().is_empty(), "the ping response must have an empty body");
     assert_eq!(
         ping.headers().values("set-cookie").collect::<Vec<_>>(),
         ["first=synthetic", "second=synthetic"]
@@ -204,7 +204,10 @@ async fn unique_interaction_mutation_targets_method_and_path_not_an_offset() -> 
     let version_request = get("/v4.0.0/libpod/version")?;
     let version = transport.send(&version_request).await?;
     assert_eq!(version.status(), 503);
-    assert!(version.body().is_empty());
+    assert!(
+        version.body().is_empty(),
+        "the unavailable version response must have an empty body"
+    );
     transport.assert_consumed()?;
     Ok(())
 }

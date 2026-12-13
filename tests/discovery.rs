@@ -257,7 +257,10 @@ async fn selector_and_compose_label_failures_are_structured_and_do_not_create_gr
     assert!(ResourceSelector::exact(ResourceKind::Container, "web*").is_err());
     let request = root(ResourceKind::Container, "absent")?;
     let graph = discover(&inventory().await?, &request)?;
-    assert!(graph.groups().is_empty());
+    assert!(
+        graph.groups().is_empty(),
+        "an unresolved selector must produce no groups"
+    );
     assert_eq!(graph.findings()[0].code(), DiagnosticCode::SelectorUnresolved);
 
     let mut fixture = responses()?;
@@ -937,7 +940,10 @@ async fn boundary_failures_root_kinds_filtering_and_selector_order_are_determini
         assert!(!graph.groups().is_empty(), "{kind:?}");
     }
     let graph = discover(&inventory, &root(ResourceKind::Network, "internal")?)?;
-    assert!(graph.grouping_edges().is_empty());
+    assert!(
+        graph.grouping_edges().is_empty(),
+        "the network root must produce no grouping edges"
+    );
 
     let mut unused = root(ResourceKind::Container, "a")?;
     unused.add_network_boundary_override("network-2")?;

@@ -725,7 +725,7 @@ fn assert_configured_dependencies(
             expected
         );
     } else {
-        assert!(expected.is_empty());
+        assert!(expected.is_empty(), "the fixture expects no configured dependencies");
         assert!(matches!(container.native_dependencies(), ObservationField::Absent));
     }
     Ok(())
@@ -1103,7 +1103,10 @@ async fn redaction_and_reviewed_full_topology_plan_render_hold_for_every_version
             let intent = reviewed_complex_intent(&observed, case, mode)?;
             let planning = plan_deployment(&intent);
             assert_eq!(planning, plan_deployment(&intent));
-            assert!(planning.findings().is_empty());
+            assert!(
+                planning.findings().is_empty(),
+                "matching target must plan without findings"
+            );
             let plan = planning.plan().ok_or("matching target must produce a plan")?;
             let managed_images = !matches!(case.version, "5.4.0" | "5.5.0");
             assert_eq!(plan.operations().len(), if managed_images { 26 } else { 23 });
@@ -1121,7 +1124,10 @@ async fn redaction_and_reviewed_full_topology_plan_render_hold_for_every_version
             let rendering = render_deployment(plan);
             let repeated_rendering = render_deployment(plan);
             assert_eq!(rendering, repeated_rendering);
-            assert!(rendering.findings().is_empty());
+            assert!(
+                rendering.findings().is_empty(),
+                "matching target must render without findings"
+            );
             let rendering = rendering.rendering().ok_or("matching target must render")?;
             assert_eq!(rendering.status(), RenderStatus::Exact);
             assert_eq!(rendering.operations().len(), plan.operations().len());

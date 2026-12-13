@@ -91,16 +91,14 @@ impl ObservationTestAccess for ResourceObservation {
             _ => return Vec::new(),
         }
         .observed()
-        .map(|value| value.value().entries().iter().collect())
-        .unwrap_or_default()
+        .map_or_default(|value| value.value().entries().iter().collect())
     }
     fn image_aliases(&self) -> Vec<String> {
         match self.details() {
             ResourceDetails::Image(value) => value
                 .repo_tags()
                 .observed()
-                .map(|value| value.value().clone())
-                .unwrap_or_default(),
+                .map_or_default(|value| value.value().clone()),
             _ => Vec::new(),
         }
     }
@@ -113,19 +111,14 @@ impl ObservationTestAccess for ResourceObservation {
             options: value
                 .options()
                 .observed()
-                .map(|value| value.value().keys().map(ToOwned::to_owned).collect())
-                .unwrap_or_default(),
-            subnets: value
-                .subnets()
-                .observed()
-                .map(|value| {
-                    value
-                        .value()
-                        .iter()
-                        .filter_map(|subnet| subnet.cidr().observed().map(|cidr| cidr.value().as_str().to_owned()))
-                        .collect()
-                })
-                .unwrap_or_default(),
+                .map_or_default(|value| value.value().keys().map(ToOwned::to_owned).collect()),
+            subnets: value.subnets().observed().map_or_default(|value| {
+                value
+                    .value()
+                    .iter()
+                    .filter_map(|subnet| subnet.cidr().observed().map(|cidr| cidr.value().as_str().to_owned()))
+                    .collect()
+            }),
         })
     }
     fn memory_swappiness(&self) -> Option<u64> {
@@ -381,7 +374,10 @@ async fn acquisition_probes_lists_every_kind_then_inspects_canonical_stable_ids(
         return Err("second fixture observation must be a container".into());
     };
     assert!(matches!(second_container.labels(), ObservationField::Absent));
-    assert!(containers.observations()[1].environment().is_empty());
+    assert!(
+        containers.observations()[1].environment().is_empty(),
+        "the second container must have no environment entries"
+    );
     assert_eq!(containers.observations()[0].memory_swappiness(), Some(10));
     let ResourceDetails::Container(container) = containers.observations()[0].details() else {
         return Err("container fixture has the wrong detail kind".into());
@@ -1321,7 +1317,10 @@ async fn container_network_aliases_are_effective_attachment_evidence_without_pro
     assert!(matches!(unavailable.aliases(), ObservationField::Unavailable));
     let empty_aliases = empty.aliases().observed().ok_or("empty aliases")?;
     assert_eq!(empty_aliases.origin(), ObservationOrigin::Effective);
-    assert!(empty_aliases.value().is_empty());
+    assert!(
+        empty_aliases.value().is_empty(),
+        "empty aliases must remain an empty observation"
+    );
 
     let mut responses = fixture_responses("6.1.0")?;
     responses[8] = json(
@@ -2036,7 +2035,10 @@ async fn every_inspect_status_and_shape_failure_retains_a_partial_stable_identit
                 ObservationState::Partial,
                 "{kind:?} must remain partial"
             );
-            assert!(!record.identity().id().is_empty());
+            assert!(
+                !record.identity().id().is_empty(),
+                "a partial observation must retain an ID"
+            );
             assert!(
                 !record.unknown_fields_complete(),
                 "{kind:?} partial records cannot claim exhaustive unknown metadata"
@@ -2261,7 +2263,10 @@ async fn environment_boundaries_preserve_valid_entries_and_report_every_bad_occu
         return Err("fixture must remain a container observation".into());
     };
     assert!(matches!(details.environment(), ObservationField::Malformed));
-    assert!(record.environment().is_empty());
+    assert!(
+        record.environment().is_empty(),
+        "malformed environment data must produce no entries"
+    );
     let malformed = record
         .findings()
         .iter()
@@ -2699,7 +2704,10 @@ async fn unknown_fields_are_bounded_per_record_and_across_the_inventory() -> Res
         .map(|record| record.unknown_fields().len())
         .sum::<usize>();
     assert!(retained_container_fields < podman_lens::MAX_UNKNOWN_FIELDS_PER_INVENTORY);
-    assert!(!records[0].unknown_fields().is_empty());
+    assert!(
+        !records[0].unknown_fields().is_empty(),
+        "the first record must retain unknown field metadata"
+    );
     assert!(records.iter().any(|record| record.unknown_fields().is_empty()));
     let image = &inventory
         .section(ResourceKind::Image)
@@ -2980,7 +2988,10 @@ fn pinned_inventory_fixture_manifest_covers_reviewed_5_4_and_6_1_boundaries() ->
     let manifest: InventoryFixtureManifest = serde_json::from_slice(&fs::read(root.join("manifest.json"))?)?;
     assert_eq!(manifest.schema_version, 1);
     assert_eq!(manifest.evidence_kind, "source-derived-minimal");
-    assert!(!manifest.sanitization.is_empty());
+    assert!(
+        !manifest.sanitization.is_empty(),
+        "the fixture manifest must describe sanitization"
+    );
     assert_eq!(manifest.fixtures.len(), 2);
     for fixture in manifest.fixtures {
         assert_eq!(fixture.release_tag, format!("v{}", fixture.engine_version));

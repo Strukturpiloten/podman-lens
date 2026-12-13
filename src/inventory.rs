@@ -6614,7 +6614,10 @@ mod typed_observation_constructor_tests {
                 if *image.value() == AuthoredImageSpellingHint::MatchesConfiguredImage
         ));
         assert!(matches!(result.value().mount_relabels(), ObservationField::Unavailable));
-        assert!(findings.is_empty());
+        assert!(
+            findings.is_empty(),
+            "ambiguous mount relabel evidence must leave no findings"
+        );
 
         let malformed_mount = serde_json::json!([
             "podman",
@@ -6772,7 +6775,7 @@ mod typed_observation_constructor_tests {
             evidence.value().mount_relabels(),
             ObservationField::Unavailable
         ));
-        assert!(findings.is_empty());
+        assert!(findings.is_empty(), "unknown mount options must leave no findings");
         assert!(!format!("{evidence:?}").contains("SENTINEL_SOURCE"));
     }
 
@@ -6952,7 +6955,7 @@ mod typed_observation_constructor_tests {
             ),
             ObservationField::Absent
         ));
-        assert!(findings.is_empty());
+        assert!(findings.is_empty(), "the provider fixture must leave no findings");
     }
 
     #[test]
@@ -6979,7 +6982,7 @@ mod typed_observation_constructor_tests {
             ),
             ObservationField::Absent
         ));
-        assert!(findings.is_empty());
+        assert!(findings.is_empty(), "absent creation evidence must leave no findings");
 
         let malformed = serde_json::json!({"Config": {"CreateCommand": "not-an-array"}});
         assert!(matches!(
@@ -7070,7 +7073,10 @@ mod typed_observation_constructor_tests {
             ObservationField::Observed(value)
                 if *value.value() == AuthoredImageSpellingHint::MatchesConfiguredImage
         ));
-        assert!(findings.is_empty());
+        assert!(
+            findings.is_empty(),
+            "a matching authored image reference must leave no findings"
+        );
 
         // A synthetic inspect projection exercises the bounded CreateCommand
         // parser and decoder together; historical captured fixtures stay immutable.
@@ -7092,7 +7098,10 @@ mod typed_observation_constructor_tests {
                 if matches!(value.value().image(), ObservationField::Observed(image)
                     if *image.value() == AuthoredImageSpellingHint::MatchesConfiguredImage)
         ));
-        assert!(findings.is_empty());
+        assert!(
+            findings.is_empty(),
+            "the matching inspect projection must leave no findings"
+        );
 
         let invalid = [
             format!("registry.fedoraproject.org/fedora:45@sha256:{}", "b".repeat(64)),
@@ -7232,7 +7241,10 @@ mod typed_observation_constructor_tests {
             ObservationField::Observed(value)
                 if value.value().as_slice() == [AuthoredMountRelabelHint::Shared { mount_index: 0 }]
         ));
-        assert!(findings.is_empty());
+        assert!(
+            findings.is_empty(),
+            "consistent creation evidence must leave no findings"
+        );
         let debug = format!("{:?}", observed.value());
         for protected in [
             "SENTINEL_ENV",

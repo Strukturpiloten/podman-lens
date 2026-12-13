@@ -640,7 +640,10 @@ fn external_consumer_can_create_a_transport_neutral_semantic_deployment_plan() -
     assert!(!outcome.is_success());
     let finding = &outcome.findings()[0];
     assert_eq!(finding.code().as_str(), "PLN0039");
-    assert!(!finding.message().is_empty());
+    assert!(
+        !finding.message().is_empty(),
+        "the finding must provide a diagnostic message"
+    );
     let _ = finding.subject();
     let _ = finding.related();
     let _ = finding.field();

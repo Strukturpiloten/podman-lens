@@ -144,7 +144,10 @@ async fn every_pinned_fixture_decodes_with_the_fixed_two_get_requests() -> Resul
     let manifest: FixtureManifest = serde_json::from_slice(&fs::read(root.join("manifest.json"))?)?;
     assert_eq!(manifest.schema_version, 1);
     assert_eq!(manifest.evidence_kind, "source-derived-minimal");
-    assert!(!manifest.sanitization.is_empty());
+    assert!(
+        !manifest.sanitization.is_empty(),
+        "the fixture manifest must describe sanitization"
+    );
     assert_eq!(manifest.requests.len(), 2);
     let expected_requests = [
         ("GET", "/libpod/_ping", 200, None),

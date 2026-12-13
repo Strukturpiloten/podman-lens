@@ -1943,7 +1943,10 @@ fn protected_inline_rendering_requires_explicit_grant_and_redacts_debug() {
             let mut v1_bytes = Vec::new();
             let v1_error = serde_json::to_writer(&mut v1_bytes, &deployment_v1::deployment(rendering))
                 .expect_err("v1 must reject protected content before emitting bytes");
-            assert!(v1_bytes.is_empty());
+            assert!(
+                v1_bytes.is_empty(),
+                "rejected v1 serialization must leave the output empty"
+            );
             assert!(!v1_error.to_string().contains(CANARY));
             let artifact = deployment_v2::deployment(rendering);
             assert_eq!(artifact.schema_version(), 2);

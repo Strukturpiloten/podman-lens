@@ -299,6 +299,24 @@ def devcontainer_image_owners(configuration: dict, source: str) -> list[tuple[di
 
 
 class ConsumerContracts(unittest.TestCase):
+    def static_renovate_examples(self, config: dict[str, Any]) -> dict[str, Any]:
+        # The shared static examples do not implement matchCurrentValue. Check the
+        # exact override here and exercise its matchers in the real Renovate check.
+        override = {
+            "description": ["Automerge same-tag Fedora 45 digest refreshes after protected CI"],
+            "matchManagers": ["custom.regex"],
+            "matchFileNames": ["scripts/native-runtime-pins.sh"],
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["registry.fedoraproject.org/fedora"],
+            "matchCurrentValue": "/^45$/",
+            "matchUpdateTypes": ["digest"],
+            "minimumReleaseAge": "0 days",
+            "automerge": True,
+        }
+        rules = config["packageRules"]
+        self.assertEqual([rule for rule in rules if "matchCurrentValue" in rule], [override])
+        return {**config, "packageRules": [rule for rule in rules if rule != override]}
+
     def test_native_configuration_admits_actual_config_and_rejects_extra_environment(self) -> None:
         config = devcontainer_validation.validate_configuration(ROOT, "podman-lens")
         self.assertEqual(config, json.loads((ROOT / ".devcontainer/devcontainer.json").read_text()))
@@ -1054,7 +1072,9 @@ class ConsumerContracts(unittest.TestCase):
         assert spec is not None and spec.loader is not None
         presets = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(presets)
-        config = presets.consumer_config(ROOT / ".github/renovate.json")
+        config = self.static_renovate_examples(
+            presets.consumer_config(ROOT / ".github/renovate.json")
+        )
         source = (ROOT / ".devcontainer/Dockerfile").read_text()
         owners = devcontainer_image_owners(config, source)
         self.assertEqual(len(owners), 2)
@@ -1313,7 +1333,9 @@ class ConsumerContracts(unittest.TestCase):
         assert spec is not None and spec.loader is not None
         presets = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(presets)
-        config = presets.consumer_config(ROOT / ".github/renovate.json")
+        config = self.static_renovate_examples(
+            presets.consumer_config(ROOT / ".github/renovate.json")
+        )
         presets.assert_automatic_policy(config)
         for dependency in (
             {
@@ -1661,6 +1683,46 @@ const path = require("node:path");
   const baseImage = pinRows.find(row => row.dep.datasource === "docker");
   assert.equal(baseImage.dep.currentValue, "45");
   assert.match(baseImage.dep.currentDigest, /^sha256:[a-f0-9]{64}$/);
+  const { resolveUpdateTypeConfig } = require(
+    path.join(base, "workers/repository/process/lookup/filter-checks.js")
+  );
+  const refresh = await resolveUpdateTypeConfig(baseImage.policy, "digest");
+  assert.equal(refresh.automerge, true);
+  assert.equal(refresh.minimumReleaseAge, "0 days");
+  assert.equal(refresh.automergeType, "pr");
+  assert.equal(refresh.platformAutomerge, false);
+  assert.equal(refresh.allowedVersions, "/^45$/");
+  for (const [policy, updateType] of [
+    [baseImage.policy, "pinDigest"],
+    [baseImage.policy, "major"],
+    [{...baseImage.policy, currentValue: "46"}, "digest"],
+    [build.policy, "patch"],
+  ]) {
+    const manual = await resolveUpdateTypeConfig(policy, updateType);
+    assert.equal(manual.automerge, false);
+    assert.equal(manual.minimumReleaseAge, "3 days");
+  }
+  for (const change of [
+    {packageFile: "scripts/unrelated-runtime.sh"},
+    {manager: "dockerfile"},
+    {datasource: "github-tags"},
+    {packageName: "registry.fedoraproject.org/other"},
+  ]) {
+    const other = await resolveUpdateTypeConfig({...baseImage.policy, ...change}, "digest");
+    assert.equal(other.minimumReleaseAge, "3 days");
+  }
+  const { applyMinimumReleaseAgeToDigestUpdate } = require(
+    path.join(base, "workers/repository/process/lookup/digest.js")
+  );
+  const now = new Date().toISOString();
+  for (const timestamp of [now, undefined]) {
+    const digest = {updateType: "digest"};
+    await applyMinimumReleaseAgeToDigestUpdate(digest, baseImage.policy, {}, true, timestamp);
+    assert.notEqual(digest.pendingChecks, true);
+  }
+  const initialPin = {updateType: "pinDigest"};
+  await applyMinimumReleaseAgeToDigestUpdate(initialPin, baseImage.policy, {}, true, now);
+  assert.equal(initialPin.pendingChecks, true);
   const { getPkgReleases, getDigest } = require(path.join(base, "modules/datasource/index.js"));
   const live = await getPkgReleases(build.policy);
   assert(live.releases.some(row => row.version === build.dep.currentValue && row.releaseTimestamp));
@@ -1701,7 +1763,9 @@ const path = require("node:path");
     fs.rmSync(updateScratch, {recursive: true, force: true});
   }
   const nativeProof = {build: build.dep.currentValue, releases: live.releases.map(row => row.version),
-    rebuild: {from: historical.currentValue, to: update.newValue}, baseDigest, currentBaseDigest: baseImage.dep.currentDigest};
+    rebuild: {from: historical.currentValue, to: update.newValue}, baseDigest, currentBaseDigest: baseImage.dep.currentDigest,
+    digestRefresh: {automerge: refresh.automerge, minimumReleaseAge: refresh.minimumReleaseAge,
+      automergeType: refresh.automergeType, platformAutomerge: refresh.platformAutomerge}};
   console.log(JSON.stringify({ runtime: pin.image, consumerRevision: revision, declaration: file, consumerNodeRows: actual, coverageOwners: coverageRows.length, coverageReplacement: true, obsoleteCoverageOwners: 0, coverageProof: {
     rawDependency: coverageDep, normalizedDependency: normalizedCoverage,
     normalizationModuleSha256: require("node:crypto").createHash("sha256").update(fs.readFileSync(normalizationPath)).digest("hex"),

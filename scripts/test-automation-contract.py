@@ -27,9 +27,12 @@ from unittest.mock import patch
 from boxferry_ci import cargo_tools, devcontainer_validation
 from boxferry_ci import release as shared_release
 from boxferry_ci.contracts import ContractError
+from boxferry_ci.eligibility import expected_ci_upgrade
+from boxferry_ci.fresh_binding import BASE_OUTPUT, MODE_INPUT, caller_shape
 from boxferry_ci.gate import verify_devcontainer_gate, verify_gate
 from boxferry_ci.planner import Comparison, make_plan, path_profiles
 from boxferry_ci.policy import Policy, load_policy
+from boxferry_ci.recovery import reader_shape
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY = load_policy(ROOT / "scripts/validation-policy.json")
@@ -821,12 +824,6 @@ class ConsumerContracts(unittest.TestCase):
             [f"      - {job}" for job in ("validation-plan", *POLICY.jobs, "native-conformance")],
         )
         self.assertTrue(POLICY.podman_native_conformance)
-        plan = workflow_job(ci, "validation-plan")
-        self.assertIn(
-            "select_native_conformance: ${{ steps.plan.outputs.select_native_conformance }}", plan
-        )
-        for job in (plan, gate):
-            self.assertEqual(job.count("--bootstrap-podman-native-conformance"), 1)
         native = workflow_job(ci, "native-conformance")
         for required in (
             "needs: validation-plan",
@@ -992,12 +989,6 @@ class ConsumerContracts(unittest.TestCase):
     def test_image_caller_binds_seed_selector_and_every_recipe_input(self) -> None:
         ci = (ROOT / ".github/workflows/ci.yml").read_text()
         manifest = json.loads((ROOT / ".github/automation.json").read_text())
-        plan = workflow_job(ci, "validation-plan")
-        self.assertIn(
-            "select_devcontainer_validation: ${{ steps.plan.outputs.select_devcontainer_validation }}",
-            plan,
-        )
-        self.assertIn("id: plan", plan)
         image = workflow_job(ci, "devcontainer-validation")
         self.assertIn("needs: validation-plan", image)
         self.assertIn(
@@ -1012,7 +1003,8 @@ class ConsumerContracts(unittest.TestCase):
             inputs,
             {
                 "candidate_sha": "${{ github.sha }}",
-                "policy_sha": "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}",
+                "policy_sha": BASE_OUTPUT,
+                "binding_mode": MODE_INPUT,
                 "automation_sha": manifest["revision"],
                 "config_path": "scripts/validation-policy.json",
             },
@@ -1903,7 +1895,8 @@ const path = require("node:path");
             "shared-dependency-wait.yml@",
             "candidate_sha: ${{ github.sha }}",
             "automation_sha:",
-            "policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}",
+            f"policy_sha: {BASE_OUTPUT}",
+            f"binding_mode: {MODE_INPUT}",
         ):
             self.assertIn(required, reader)
         for forbidden in (
@@ -2189,6 +2182,7 @@ const path = require("node:path");
             },
             {
                 "shared-rust-ci.yml",
+                "shared-validation-plan.yml",
                 "shared-rust-dependencies.yml",
                 "shared-rust-semver.yml",
                 "shared-dependency-wait.yml",
@@ -2213,6 +2207,43 @@ const path = require("node:path");
             )
             with self.subTest(workflow=path.name):
                 self.assertTrue(all(binding == manifest["revision"] for binding in bindings))
+
+    def test_registered_source_plan_and_reader_bind_the_actual_caller(self) -> None:
+        manifest = json.loads((ROOT / ".github/automation.json").read_text())
+        revision = manifest["revision"]
+        ci = (ROOT / ".github/workflows/ci.yml").read_text()
+        caller_shape(ci.encode(), revision)
+        reader_shape(ci.encode(), revision)
+        self.assertIn("\nname: CI\n", ci)
+        plan = workflow_job(ci, "validation-plan")
+        self.assertIn(
+            "    permissions:\n      contents: read\n      actions: read\n    uses:", plan
+        )
+        self.assertIn(f"      config_path: {manifest['policy']}\n", plan)
+        reader = workflow_job(ci, "lockfile-release-age")
+        self.assertIn(
+            "    permissions:\n      actions: read\n      contents: read\n      statuses: read\n    uses:",
+            reader,
+        )
+        gate = workflow_job(ci, "pr-gate")
+        self.assertIn(
+            "HEAD_SHA: ${{ needs.validation-plan.outputs.source_head_sha || "
+            "github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}",
+            gate,
+        )
+        self.assertIn(
+            "PLAN_AUTOMATION_SHA: ${{ needs.validation-plan.outputs.automation_sha }}", gate
+        )
+        self.assertIn('test "${PLAN_AUTOMATION_SHA}" = "${AUTOMATION_SHA}"', gate)
+        intent = workflow_job(ci, "api-release-type")
+        self.assertIn(f"QUEUE_BASE_SHA: {BASE_OUTPUT}\n", intent)
+        # Pin-only transitions must still fit the trusted source-slot replacement contract.
+        successor = "b" * 40 if revision != "b" * 40 else "a" * 40
+        advanced = expected_ci_upgrade(ci.encode(), revision, successor)
+        self.assertEqual(advanced, ci.replace(revision, successor).encode())
+        assert advanced is not None
+        caller_shape(advanced, successor)
+        reader_shape(advanced, successor)
 
     def test_devcontainer_cargo_installs_follow_candidate_toolchain_changes(self) -> None:
         python_executable, bash_executable = shutil.which("python3"), shutil.which("bash")

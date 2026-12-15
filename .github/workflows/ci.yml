@@ -29,56 +29,16 @@ concurrency:
 jobs:
   validation-plan:
     name: Validation plan
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    outputs:
-      plan: ${{ steps.plan.outputs.plan }}
-      profile: ${{ steps.plan.outputs.profile }}
-      select_rust: ${{ steps.plan.outputs.select_rust }}
-      select_coverage: ${{ steps.plan.outputs.select_coverage }}
-      select_msrv: ${{ steps.plan.outputs.select_msrv }}
-      select_dependencies: ${{ steps.plan.outputs.select_dependencies }}
-      select_api: ${{ steps.plan.outputs.select_api }}
-      select_documentation: ${{ steps.plan.outputs.select_documentation }}
-      select_lockfile_release_age: ${{ steps.plan.outputs.select_lockfile_release_age }}
-      select_api_release_type: ${{ steps.plan.outputs.select_api_release_type }}
-      select_devcontainer_validation: ${{ steps.plan.outputs.select_devcontainer_validation }}
-      select_native_conformance: ${{ steps.plan.outputs.select_native_conformance }}
-    steps:
-      - name: Check out immutable shared automation
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: Strukturpiloten/boxferry
-          # renovate: datasource=github-digest depName=Strukturpiloten/boxferry currentValue=automation-v1
-          ref: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-          path: _automation
-          persist-credentials: false
-      - name: Bind tested candidate and trusted policy
-        id: source
-        uses: ./_automation/.github/actions/shared-source
-        with:
-          candidate-sha: ${{ github.sha }}
-          automation-sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-          policy-sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
-          config-path: scripts/validation-policy.json
-      - name: Install locked shared Python tooling
-        uses: ./_automation/.github/actions/shared-python
-      - name: Select exact-revision plan
-        id: plan
-        # Bootstrap also recognizes the exact policy immediately preceding native qualification.
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-          POLICY_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
-          AUTOMATION_SHA: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-          POLICY_CONFIG: ${{ steps.source.outputs.config }}
-        run: |
-          uv run --locked --project _automation/automation python -m boxferry_ci plan \
-            --repository-root source --config "${POLICY_CONFIG}" \
-            --event "${EVENT_NAME}" --base-sha "${BASE_SHA}" --head-sha "${HEAD_SHA}" \
-            --tested-sha "${GITHUB_SHA}" --policy-sha "${POLICY_SHA}" --automation-sha "${AUTOMATION_SHA}" \
-            --github-output "${GITHUB_OUTPUT}" --bootstrap-podman-native-conformance
+    permissions:
+      contents: read
+      actions: read
+    uses: Strukturpiloten/boxferry/.github/workflows/shared-validation-plan.yml@3dfd46227d7b1bbaef260a35506e52cb6060f1ef # automation-v1 interface v1
+    with:
+      candidate_sha: ${{ github.sha }}
+      automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
+      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      config_path: scripts/validation-policy.json
+      binding_mode: ${{ github.event_name == 'pull_request' && 'auto-pr-base-v1' || 'event' }}
   rust:
     name: Rust quality
     needs: validation-plan
@@ -89,7 +49,8 @@ jobs:
     with:
       candidate_sha: ${{ github.sha }}
       automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      policy_sha: ${{ needs.validation-plan.outputs.policy_sha }}
+      binding_mode: ${{ needs.validation-plan.outputs.binding_mode }}
       config_path: scripts/validation-policy.json
       task: rust-quality
       require_configured_task: true
@@ -103,7 +64,8 @@ jobs:
     with:
       candidate_sha: ${{ github.sha }}
       automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      policy_sha: ${{ needs.validation-plan.outputs.policy_sha }}
+      binding_mode: ${{ needs.validation-plan.outputs.binding_mode }}
       config_path: scripts/validation-policy.json
       task: coverage
       require_configured_task: true
@@ -117,7 +79,8 @@ jobs:
     with:
       candidate_sha: ${{ github.sha }}
       automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      policy_sha: ${{ needs.validation-plan.outputs.policy_sha }}
+      binding_mode: ${{ needs.validation-plan.outputs.binding_mode }}
       config_path: scripts/validation-policy.json
       task: msrv
       require_configured_task: true
@@ -131,7 +94,8 @@ jobs:
     with:
       candidate_sha: ${{ github.sha }}
       automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      policy_sha: ${{ needs.validation-plan.outputs.policy_sha }}
+      binding_mode: ${{ needs.validation-plan.outputs.binding_mode }}
       config_path: scripts/validation-policy.json
   api:
     name: Public API compatibility
@@ -145,7 +109,8 @@ jobs:
     with:
       candidate_sha: ${{ github.sha }}
       automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      policy_sha: ${{ needs.validation-plan.outputs.policy_sha }}
+      binding_mode: ${{ needs.validation-plan.outputs.binding_mode }}
       config_path: scripts/validation-policy.json
       package: podman-lens
       api_purpose: ${{ inputs.api_purpose || 'development' }}
@@ -233,7 +198,8 @@ jobs:
     with:
       candidate_sha: ${{ github.sha }}
       automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      policy_sha: ${{ needs.validation-plan.outputs.policy_sha }}
+      binding_mode: ${{ needs.validation-plan.outputs.binding_mode }}
 
   devcontainer-validation:
     name: Dev Container qualification
@@ -244,7 +210,8 @@ jobs:
     uses: Strukturpiloten/boxferry/.github/workflows/shared-devcontainer-validation.yml@3dfd46227d7b1bbaef260a35506e52cb6060f1ef # automation-v1 interface v1
     with:
       candidate_sha: ${{ github.sha }}
-      policy_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+      policy_sha: ${{ needs.validation-plan.outputs.policy_sha }}
+      binding_mode: ${{ needs.validation-plan.outputs.binding_mode }}
       automation_sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
       config_path: scripts/validation-policy.json
   native-conformance:
@@ -274,6 +241,10 @@ jobs:
       - native-conformance
     runs-on: ubuntu-26.04
     steps:
+      - name: Require admitted source plan
+        env:
+          SOURCE_PLAN_RESULT: ${{ needs.validation-plan.result }}
+        run: test "${SOURCE_PLAN_RESULT}" = success
       - name: Check out immutable shared automation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -288,22 +259,25 @@ jobs:
         with:
           candidate-sha: ${{ github.sha }}
           automation-sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-          policy-sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+          policy-sha: ${{ needs.validation-plan.outputs.policy_sha }}
+          binding-mode: ${{ needs.validation-plan.outputs.binding_mode }}
           config-path: scripts/validation-policy.json
       - name: Install locked shared Python tooling
         uses: ./_automation/.github/actions/shared-python
       - name: Require selected jobs and only planned skips
-        # Use the same trusted-base bootstrap when recomputing selection.
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
-          POLICY_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+          BASE_SHA: ${{ needs.validation-plan.outputs.policy_sha }}
+          HEAD_SHA: ${{ needs.validation-plan.outputs.source_head_sha || github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+          POLICY_SHA: ${{ needs.validation-plan.outputs.policy_sha }}
           AUTOMATION_SHA: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
           POLICY_CONFIG: ${{ steps.source.outputs.config }}
+          PLAN_AUTOMATION_SHA: ${{ needs.validation-plan.outputs.automation_sha }}
           PLAN_JSON: ${{ needs.validation-plan.outputs.plan }}
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
+          set -euo pipefail
+          test "${PLAN_AUTOMATION_SHA}" = "${AUTOMATION_SHA}"
           uv run --locked --project _automation/automation python -m boxferry_ci gate \
             --repository-root source --config "${POLICY_CONFIG}" \
             --event "${EVENT_NAME}" --base-sha "${BASE_SHA}" --head-sha "${HEAD_SHA}" \
@@ -355,7 +329,8 @@ jobs:
         with:
           candidate-sha: ${{ github.sha }}
           automation-sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
-          policy-sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.sha }}
+          policy-sha: ${{ needs.validation-plan.outputs.policy_sha }}
+          binding-mode: ${{ needs.validation-plan.outputs.binding_mode }}
           config-path: scripts/validation-policy.json
       - name: Install locked shared Python tooling
         uses: ./_automation/.github/actions/shared-python
@@ -364,7 +339,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           SEMVER_CHANGE_SUBJECT: ${{ github.event.pull_request.title }}
-          QUEUE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          QUEUE_BASE_SHA: ${{ needs.validation-plan.outputs.policy_sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           AUTOMATION_SHA: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef

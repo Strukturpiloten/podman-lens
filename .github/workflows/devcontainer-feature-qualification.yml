@@ -12,8 +12,8 @@ jobs:
       github.repository == 'Strukturpiloten/podman-lens' &&
       github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main' &&
       github.event_name == 'workflow_dispatch'
-    uses: Strukturpiloten/boxferry/.github/workflows/shared-devcontainer-updates.yml@d5be62e0844595ad1fd78dfcd8f671ce5197a6f5 # automation-v1 interface v1
+    uses: Strukturpiloten/boxferry/.github/workflows/shared-devcontainer-updates.yml@3dfd46227d7b1bbaef260a35506e52cb6060f1ef # automation-v1 interface v1
     with:
-      automation-sha: d5be62e0844595ad1fd78dfcd8f671ce5197a6f5
+      automation-sha: 3dfd46227d7b1bbaef260a35506e52cb6060f1ef
     secrets:
       app-private-key: ${{ secrets.RELEASE_PLZ_APP_PRIVATE_KEY }}

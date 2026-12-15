@@ -35,9 +35,20 @@ when Fedora rebuilds the same upstream patch. Bodhi publishes no binary, SRPM, s
 or source commit checksums suitable for replacement. Verify their exact values and provenance in
 the same proposal. A build outside the final compose currently depends on retained signed Koji
 files. Verify a durable Fedora distribution source before adopting such a build.
-The separate Fedora base owner proposes immutable digest updates for the Fedora 45 tag. Both
-owners use manual review and require both native modes before adoption. A move beyond Libpod
-6.1 requires a separately qualified compatibility decision.
+The separate Fedora base owner initially proposed immutable digest updates for manual review.
+Both native modes were required before adoption. A move beyond Libpod 6.1 requires a separately
+qualified compatibility decision.
+
+### Fedora 45 digest refresh amendment
+
+Fedora supplies important base-image patches. Renovate may request the protected queue with no
+age delay for a same-tag digest refresh of the canonical Fedora 45 base in
+`scripts/native-runtime-pins.sh`. Adopt the trusted shared eligibility implementation before
+enabling this rule. Eligibility must bind the exact candidate digest to Fedora's canonical
+`45` tag. Both the PR and protected merge group must pass Required CI with native rootful and
+rootless conformance and verified cleanup. The Fedora build and companion RPM, source and archive
+pins still require manual review.
+The allowed tag remains 45. Initial digest pinning and tag changes have no automatic exception.
 
 ## Context
 

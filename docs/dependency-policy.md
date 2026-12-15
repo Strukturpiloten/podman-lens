@@ -36,10 +36,10 @@ young transitive resolution, is exempt only after trusted closure checks. Unavai
 future, moved or stale evidence fails closed. Age admission is inapplicable to main, manual and
 release runs; complete integrity, audit and compatibility checks remain.
 
-Renovate proposes stable Fedora Podman builds and base digests. Maintainers verify companion
-integrity pins. Base digest changes require both native modes in PR and merge-group CI and
-retain trusted first-seen holds. Release requires fresh conformance and protected approval.
-[ADR 0017](decisions/0017-isolated-native-release-conformance.md) defines the qualification policy.
+Isolated same-tag `registry.fedoraproject.org/fedora:45` digest refreshes in `scripts/native-runtime-pins.sh`
+skip both age checks. Trusted eligibility binds tag and digest. PR and queue CI require both native
+modes through cleanup. Review RPM pins manually. [ADR 0017](decisions/0017-isolated-native-release-conformance.md)
+covers protected release approval.
 
 The shared project owns Python, uv, Ruff, ty and lock integrity; consumers declare lint scope.
 Local, CI and image file tools use the six-tool `scripts/install-host-tools.sh` inventory, including

@@ -154,11 +154,11 @@ launcher state.
 Cleanup derives the isolated state path from validated run, attempt, and cell IDs; it preserves
 leaks. SIGKILL cannot run traps.
 Build storage budgets and peak evidence follow [ADR 0017](decisions/0017-isolated-native-release-conformance.md).
-Each cell builds from a pinned Fedora 45 base, the fixed final release compose, and signed Fedora
-binary and source RPMs verified against the candidate's hashes. CI runs the same bounded download
-and verification step before Release. Verify the Fedora build, signatures, RPM hashes, upstream tag
-and archive, and base manifest when reviewing native dependency proposals. Verify both root modes
-on the exact candidate before merging. Release evidence records the package closure and image ID.
+Each cell verifies inputs against candidate hashes and builds from pinned Fedora 45, the fixed
+final compose, and signed binary and source RPMs. Review build signatures, hashes, upstream tag
+and archive manually. Trusted eligibility proves the Fedora 45 digest. Required CI verifies
+manifest integrity, both native modes and cleanup on exact PR and queue candidates. Before Release,
+CI repeats bounded input verification. Release evidence records package closure and image ID.
 The 6.1.0 cassettes remain historical.
 The current-patch probe simulation is synthetic; live checks cover authored hints and 404.
 

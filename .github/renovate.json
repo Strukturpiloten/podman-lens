@@ -104,6 +104,17 @@
       "automerge": false
     },
     {
+      "description": ["Automerge same-tag Fedora 45 digest refreshes after protected CI"],
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["scripts/native-runtime-pins.sh"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["registry.fedoraproject.org/fedora"],
+      "matchCurrentValue": "/^45$/",
+      "matchUpdateTypes": ["digest"],
+      "minimumReleaseAge": "0 days",
+      "automerge": true
+    },
+    {
       "description": ["Hold direct Dev Container inputs until separate image qualification #563"],
       "matchFileNames": [
         ".devcontainer/Dockerfile",

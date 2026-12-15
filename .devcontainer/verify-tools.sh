@@ -33,7 +33,7 @@ for tool in "${tools[@]}"; do
     exit 1
   }
 done
-rustup component list --installed | grep -q '^llvm-tools-' || {
+rustup component list --installed | grep '^llvm-tools-' > /dev/null || {
   printf 'PodmanLens Dev Container is missing Rust component: llvm-tools-preview\n' >&2
   exit 1
 }

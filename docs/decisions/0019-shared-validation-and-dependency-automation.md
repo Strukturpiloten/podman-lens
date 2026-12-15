@@ -97,6 +97,13 @@ selection. All three tasks retain their configured command order and 1800-second
 MSRV already has an explicit policy definition. This changes no native or image qualification
 caller, coverage behavior, dependency-age policy or release prerequisite.
 
+Ordinary CI uses the immutable shared source plan. When GitHub delivers a stale PR event, the
+shared plan can bind the original attempt to the tested merge's actual protected base after
+proving the exact merge and the narrow owned dependency change. Selected tasks and Required CI
+use that same policy base. A stale event outside the reviewed proof fails closed. Current PR
+bases, merge queue, main, dispatch and reused Release CI retain event binding. The fresh route
+retains the existing eligibility policy and adds no retry authority.
+
 ## Migration and rollback
 
 The shared automation revision also owns the locked Prettier and markdownlint-cli2 pair.

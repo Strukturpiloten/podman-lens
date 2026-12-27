@@ -1538,23 +1538,95 @@ fn devcontainer_persists_private_github_cli_configuration() -> Result<(), std::i
 }
 
 #[test]
-fn boxferry_owns_agent_definitions() -> Result<(), std::io::Error> {
+fn local_agent_guidance_preserves_shared_roles_and_capacity() -> Result<(), std::io::Error> {
     let instructions = fs::read_to_string("AGENTS.md")?;
-    assert!(
-        instructions
-            .contains("https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#repository-and-github-scope")
-    );
-    assert!(
-        !Path::new(".codex/config.toml").exists(),
-        "the retired local agent defaults must stay removed"
-    );
-    let agents = Path::new(".codex/agents");
-    assert!(
-        !agents.exists() || fs::read_dir(agents)?.next().is_none(),
-        "worker definitions belong in BoxFerry"
-    );
-    assert!(instructions.contains("up to eight concurrent subagents plus the primary manager (nine agents in total)"));
+    assert!(instructions.contains("(docs/development/orca-agents.md)"));
+    assert!(instructions.contains("(.codex/config.toml)"));
     assert!(instructions.contains("at most one complete gate or heavy runtime suite"));
+
+    let guide = fs::read_to_string("docs/development/orca-agents.md")?;
+    assert!(guide.contains("BoxFerry owns this guide, `.codex/config.toml`, and the six `.codex/agents/` profiles"));
+    assert!(guide.contains("four worker slots across all eight projects, including nested workers and reservations"));
+    assert!(guide.contains("Subagents cannot delegate."));
+
+    let configuration = fs::read_to_string(".codex/config.toml")?;
+    let agent_settings = configuration
+        .lines()
+        .skip_while(|line| *line != "[agents]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .collect::<BTreeSet<_>>();
+    for setting in [
+        "enabled = true",
+        "max_concurrent_threads_per_session = 4",
+        "default_subagent_model = \"gpt-6.2-sol\"",
+        "default_subagent_reasoning_effort = \"medium\"",
+    ] {
+        assert!(agent_settings.contains(setting), "missing agent setting: {setting}");
+    }
+
+    let roles = [
+        (
+            "implementation-worker.toml",
+            "implementation_worker",
+            "gpt-6.2-sol",
+            "high",
+            "workspace-write",
+        ),
+        (
+            "integration-worker.toml",
+            "integration_worker",
+            "gpt-6.2-sol",
+            "high",
+            "workspace-write",
+        ),
+        (
+            "presentation-worker.toml",
+            "presentation_worker",
+            "gpt-6.1-terra",
+            "medium",
+            "workspace-write",
+        ),
+        ("reviewer.toml", "reviewer", "gpt-6.2-sol", "high", "read-only"),
+        (
+            "specification-researcher.toml",
+            "specification_researcher",
+            "gpt-6.2-sol",
+            "high",
+            "read-only",
+        ),
+        ("verifier.toml", "verifier", "gpt-6-luna", "medium", "workspace-write"),
+    ];
+    let agents = Path::new(".codex/agents");
+    let entries = fs::read_dir(agents)?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<Result<BTreeSet<_>, _>>()?;
+    let approved = roles
+        .iter()
+        .map(|(filename, ..)| agents.join(filename))
+        .collect::<BTreeSet<_>>();
+    assert_eq!(entries, approved);
+
+    for (filename, name, model, effort, sandbox_mode) in roles {
+        assert!(instructions.contains(&format!("(.codex/agents/{filename})")));
+        let profile = fs::read_to_string(agents.join(filename))?;
+        let settings = profile
+            .lines()
+            .take_while(|line| !line.starts_with("developer_instructions"))
+            .collect::<BTreeSet<_>>();
+        for (key, value) in [
+            ("name", name),
+            ("model", model),
+            ("model_reasoning_effort", effort),
+            ("sandbox_mode", sandbox_mode),
+        ] {
+            let expected = format!("{key} = \"{value}\"");
+            assert!(
+                settings.contains(expected.as_str()),
+                "{filename} must declare {expected}"
+            );
+        }
+    }
 
     let testing = fs::read_to_string("docs/testing.md")?;
     assert!(testing.contains("../AGENTS.md#agent-roles-and-verification"));
@@ -1576,12 +1648,31 @@ fn standing_github_authorization_stays_scoped_and_guarded() -> Result<(), Box<dy
     for required in [
         "One recorded Integration writer owns each task's assigned Git, GitHub, and worktree operations",
         "Prefer the checked-in `integration_worker` profile",
-        "If it is missing or unusable, the Architect records why",
-        "trusted `gpt-6.2-sol` worker with verified `high` effort under the same rights",
+        "(docs/development/orca-agents.md#integration-and-protected-merges)",
         "repository, checkout, allowed writes, applicable base and head, and matching review and validation evidence",
         "Architect's exact handoff",
     ] {
         assert!(workflow.contains(required), "missing Integration boundary: {required}");
+    }
+    let guide = fs::read_to_string("docs/development/orca-agents.md")?;
+    let (_, integration) = guide
+        .split_once("## Integration and protected merges")
+        .ok_or("missing shared Integration section")?;
+    let (integration, _) = integration
+        .split_once("## Standing authorization and escalation")
+        .ok_or("missing shared standing authorization section")?;
+    let integration = integration.split_whitespace().collect::<Vec<_>>().join(" ");
+    for required in [
+        "Only the assigned integration writer performs Git, GitHub, and worktree writes",
+        "If it is missing or stale, reload a trusted session from the checkout and recheck",
+        "explicitly name one Sol `high` worker with verified admission and existing permissions as a substitute",
+        "Record why, the transferred scope and work state, and that any outgoing writer has stopped",
+        "The same role, write boundaries, review requirements, and cleanup duties apply",
+    ] {
+        assert!(
+            integration.contains(required),
+            "missing shared Integration boundary: {required}"
+        );
     }
     let (authorization, _) = authorization
         .split_once("## Agent roles and verification")
@@ -1599,6 +1690,8 @@ fn standing_github_authorization_stays_scoped_and_guarded() -> Result<(), Box<dy
             "- `Strukturpiloten/quadlet-lens`",
             "- `Strukturpiloten/boxferry-website`",
             "- `Strukturpiloten/docker-lens`",
+            "- `Strukturpiloten/kubernetes-lens`",
+            "- `Strukturpiloten/containers`",
         ]
     );
 
@@ -1622,8 +1715,11 @@ fn standing_github_authorization_stays_scoped_and_guarded() -> Result<(), Box<dy
         "reviews, CI, environment approvals, and branch protections",
         "Never bypass branch protection or use an administrator override",
         "Escalate through the Architect for explicit owner approval",
-        "deliberate product or image releases, manual production deploys, changes to deployment behavior",
-        "bypass or changes to protections, administrative or security changes, major out-of-scope decisions",
+        "deliberate product or image releases",
+        "opening or merging release or deployment PRs",
+        "manual production deploys, changes to deployment paths or behavior",
+        "bypass or changes to protections",
+        "privilege, administrative or security changes, major out-of-scope decisions",
         "irreversible loss of unique work",
         "Route access only the owner can provide through the Architect",
     ] {

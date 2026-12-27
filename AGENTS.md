@@ -81,10 +81,15 @@ complete validation. Native release conformance remains mandatory.
 
 ## Git and GitHub workflow
 
-The primary agent owns issue creation, branches, final integration, final validation, staging,
-commit, push, pull request creation, and GitHub readback. Workers may research,
-implement bounded changes, or verify, but never commit, push, publish, tag, or create GitHub
-objects.
+The Architect sets scope, assigns roles, and reviews the exact candidate and its evidence. One
+recorded Integration writer owns each task's assigned Git, GitHub, and worktree operations.
+Implementation, review, and verification stay within their respective assignments.
+
+Prefer the checked-in `integration_worker` profile. If it is missing or unusable, the Architect
+records why and may assign a trusted `gpt-6.2-sol` worker with verified `high` effort under the
+same rights. For either writer, record the repository, checkout, allowed writes, applicable base
+and head, and matching review and validation evidence in the Architect's exact handoff. The
+writer verifies that handoff before acting and reports the resulting state.
 
 Use `feat`, `fix`, `perf`, `refactor`, or `revert` only for release-worthy code. Use
 `docs`, `test`, `ci`, `build`, `style`, or `chore` for maintenance so release-plz does
@@ -107,29 +112,33 @@ pull requests, branches, settings, or workflows. An upstream documentation refer
 permission to operate on that upstream repository. A newly discovered checkout is not implicitly
 in scope.
 
-For user-requested work within this scope, the primary agent may create issues, branches, commits,
-pushes, and pull requests and merge verified task-related pull requests without asking for renewed
-approval. This permission does not authorize unrelated backlog work, implementation of
-discussion-only proposals, or expansion of the requested product scope. A later user instruction
-may narrow or revoke this permission.
+An owner assignment for implementation or maintenance covers ordinary decisions, edits, checks,
+and recovery needed for the assigned outcome. Use available tools and approved worker roles and
+models within existing permissions. The assigned Integration writer may synchronize clean Git
+state, manage worktrees safely, resolve in-scope conflicts, clean up verified task resources, and
+handle the issue and PR lifecycle, including branches, commits, pushes, and eligible protected
+merges. Ordinary release preparation and existing automatic Website, documentation, and Pages
+publication through those merges are covered. Explicit task limits and later owner instructions
+take precedence. Unrelated backlog work, discussion-only proposals, and product scope expansion
+remain outside the assignment.
 
-Immediately before merging, read back the exact head commit and verify that the pull request is
-ready, mergeable, independently reviewed, and has every required check successful. Use the normal
-merge method with an exact-head safeguard; never bypass branch protection or use an administrator
-override. Read back the merged state and merge commit, synchronize local `main` with `origin/main`,
-and remove the task's recorded worktrees and verified merged local branches while preserving
-unrelated work.
+Immediately before protected merge or queue admission, Integration reads back the exact head and
+verifies that the PR is ready, mergeable, independently reviewed, and has every required check
+successful. Use the normal protected process with an exact-head safeguard and preserve required
+reviews, CI, environment approvals, and branch protections. Never bypass branch protection or
+use an administrator override. Read back the merged state and merge commit, synchronize clean
+local `main` with `origin/main`, and preserve unrelated work during task cleanup.
 
-This standing permission does not authorize releases, publication, deployment operations, or
-merging release/publication/deployment pull requests; those require a separate explicit request.
-The primary agent owns all Git and GitHub writes. Subagents remain within their assigned task and
-checkout and must not perform those writes.
+Escalate through the Architect for explicit owner approval of deliberate product or image
+releases, manual production deploys, changes to deployment behavior, bypass or changes to
+protections, administrative or security changes, major out-of-scope decisions, and irreversible
+loss of unique work. Route access only the owner can provide through the Architect as well.
 
 ## Agent roles and verification
 
-BoxFerry owns primary-agent and worker-role definitions and model selection. Follow
-[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification)
-when assigning agents to PodmanLens work.
+BoxFerry owns Architect and worker-role definitions and model selection. Follow
+[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#repository-and-github-scope)
+and the Integration handoff above when assigning agents to PodmanLens work.
 
 - Delegate bounded tasks when independent work can usefully proceed in parallel. Define the shared
   contract and explicit repository, checkout, and file ownership before delegation.
@@ -145,8 +154,8 @@ when assigning agents to PodmanLens work.
   formatting or editing tracked files. Use `./scripts/check-all.sh --check` when a complete local
   run is assigned. Ignored build artifacts and caches are allowed.
 - Run at most one complete gate or heavy runtime suite at a time across the workspace. Agent
-  concurrency does not permit competing builds. The primary agent owns integration, final
-  validation, and every authorized Git or GitHub write.
+  concurrency does not permit competing builds. The Architect reviews the verification evidence
+  for the exact candidate, and the assigned Integration writer owns integration operations.
 
 The default `./scripts/check-all.sh` still formats before checking. `--check` runs the same
 complete gate without source formatting; it is not a reduced test tier. A later edit invalidates

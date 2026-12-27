@@ -168,7 +168,7 @@ public compatibility guidance together; keep mutable row counts out of prose.
 
 [PodmanLens agent guidance](../AGENTS.md#agent-roles-and-verification) links to the canonical
 BoxFerry role definitions. Verifiers use `./scripts/check-all.sh --check` for assigned full runs,
-and the primary owns final validation. Publication requires separate approval.
+and the Architect reviews final evidence. Deliberate releases require owner approval.
 Shell-runner tests target Linux; macOS has no runner evidence.
 
 The fuller BoxFerry consumer remains ignored and cannot discover an ambient socket. Invoke it

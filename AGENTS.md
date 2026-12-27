@@ -85,11 +85,11 @@ The Architect sets scope, assigns roles, and reviews the exact candidate and its
 recorded Integration writer owns each task's assigned Git, GitHub, and worktree operations.
 Implementation, review, and verification stay within their respective assignments.
 
-Prefer the checked-in `integration_worker` profile. If it is missing or unusable, the Architect
-records why and may assign a trusted `gpt-6.2-sol` worker with verified `high` effort under the
-same rights. For either writer, record the repository, checkout, allowed writes, applicable base
-and head, and matching review and validation evidence in the Architect's exact handoff. The
-writer verifies that handoff before acting and reports the resulting state.
+Prefer the checked-in `integration_worker` profile. Follow the [shared Integration assignment
+rules](docs/development/orca-agents.md#integration-and-protected-merges) for profile recovery and
+substitution. Record the repository, checkout, allowed writes, applicable base and head, and
+matching review and validation evidence in the Architect's exact handoff. The writer verifies that
+handoff before acting and reports the resulting state.
 
 Use `feat`, `fix`, `perf`, `refactor`, or `revert` only for release-worthy code. Use
 `docs`, `test`, `ci`, `build`, `style`, or `chore` for maintenance so release-plz does
@@ -106,6 +106,8 @@ workspace repositories:
 - `Strukturpiloten/quadlet-lens`
 - `Strukturpiloten/boxferry-website`
 - `Strukturpiloten/docker-lens`
+- `Strukturpiloten/kubernetes-lens`
+- `Strukturpiloten/containers`
 
 Do not work on or modify any repository outside this explicit allowlist, including its issues,
 pull requests, branches, settings, or workflows. An upstream documentation reference is not
@@ -130,22 +132,32 @@ use an administrator override. Read back the merged state and merge commit, sync
 local `main` with `origin/main`, and preserve unrelated work during task cleanup.
 
 Escalate through the Architect for explicit owner approval of deliberate product or image
-releases, manual production deploys, changes to deployment behavior, bypass or changes to
-protections, administrative or security changes, major out-of-scope decisions, and irreversible
-loss of unique work. Route access only the owner can provide through the Architect as well.
+releases, opening or merging release or deployment PRs, deliberate deployments including manual
+production deploys, changes to deployment paths or behavior, bypass or changes to protections,
+privilege, administrative or security changes, major out-of-scope decisions, and irreversible loss
+of unique work. Route access only the owner can provide through the Architect as well.
 
 ## Agent roles and verification
 
-BoxFerry owns Architect and worker-role definitions and model selection. Follow
-[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#repository-and-github-scope)
-and the Integration handoff above when assigning agents to PodmanLens work.
+Follow the [shared agent collaboration guide](docs/development/orca-agents.md) for role selection,
+admission, worker capacity, and handoffs. BoxFerry and the five Lens projects share one engineering
+workflow. PodmanLens defines its product boundaries and validation commands here and in the
+[testing guide](docs/testing.md).
 
-- Delegate bounded tasks when independent work can usefully proceed in parallel. Define the shared
-  contract and explicit repository, checkout, and file ownership before delegation.
-- Use up to eight concurrent subagents plus the primary manager (nine agents in total), subject to
-  the session's actual runtime limit. Eight is a ceiling, not a target or eight distinct roles:
-  subagents may use the same role for independent tasks. Do not create nested agents to evade the
-  limit.
+Use the [local agent configuration](.codex/config.toml) and the six approved profiles maintained by
+BoxFerry and copied into this checkout.
+
+- [Implementation worker](.codex/agents/implementation-worker.toml)
+- [Integration worker](.codex/agents/integration-worker.toml)
+- [Presentation worker](.codex/agents/presentation-worker.toml)
+- [Reviewer](.codex/agents/reviewer.toml)
+- [Specification researcher](.codex/agents/specification-researcher.toml)
+- [Verifier](.codex/agents/verifier.toml)
+
+Apply the following verification rules in PodmanLens.
+
+- Define the shared contract and explicit repository, checkout, and file ownership before delegating
+  a bounded task.
 - Never run two writers in one checkout. Use separate assigned repositories or worktrees for
   concurrent implementation. Research and review remain read-only.
 - The reviewer checks the original requirements and independent expected results, not just agreement

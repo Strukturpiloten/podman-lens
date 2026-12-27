@@ -63,31 +63,33 @@ Rust 2024; the minimum supported compiler is `workspace.package.rust-version` in
 Keep `clippy.toml` and the README aligned with that floor. CI, local, and release checks consume
 the manifest value; the normal development compiler is pinned separately in `rust-toolchain.toml`.
 
-For development feedback, `python3 scripts/validation-plan.py run-local` selects a bounded
-profile from the complete staged, unstaged, and untracked working-tree snapshot. Public guide
-edits run file checks, offline links, and the focused guide contract; code, workflow, policy,
-unknown, and mixed edits fall back to the complete gate. The `--full` flag always runs the
-complete gate. All current public guides are executable documentation because the guide test
-also enforces page inventory and navigation; `--docs-only` therefore rejects them. The local
-task is not pre-publication evidence; run the complete gate after the final edit. CI reads PR classification
-from the trusted base, bootstraps with full validation, and keeps full main, dispatch, and
-release-call validation. Native release conformance remains separate and mandatory.
+Run the applicable formatting, lint, and whitespace checks on the final changed files before each
+commit and before opening or updating an ordinary PR. Documentation-only changes, including `AGENTS.md`,
+can meet this requirement with file tools and Git alone. See the
+[changed-file checks](docs/testing.md#local-validation-before-a-pull-request).
 
-Run the complete gate after the final edit:
+Local tests, the local planner, and the complete local CI run are optional development tools.
+The optional `python3 scripts/validation-plan.py run-local` selects from staged, unstaged, and
+untracked changes. Public guides select file checks, offline links, and the guide contract.
+Code, workflow, policy, unknown, and mixed edits fall back to the complete gate, as does `--full`.
+The guide contract checks page inventory and navigation, so `--docs-only` rejects public guide edits.
 
-```shell
-./scripts/check-all.sh
-```
-
-Focused commands are listed in `docs/testing.md`. The complete gate is required before a commit
-or pull request.
+Follow explicit task-specific validation and the [release process](docs/releasing.md) for
+pre-publication qualification. Protected Required CI reads PR and queue classification from the
+trusted base and bootstraps with full validation. Main, manual dispatch, and release calls retain
+complete validation. Native release conformance remains mandatory.
 
 ## Git and GitHub workflow
 
-The primary agent owns issue creation, branches, final integration, the complete validation
-gate, staging, commit, push, pull request creation, and GitHub readback. Workers may research,
-implement bounded changes, or verify, but never commit, push, publish, tag, or create GitHub
-objects.
+The Architect sets scope, assigns roles, and reviews the exact candidate and its evidence. One
+recorded Integration writer owns each task's assigned Git, GitHub, and worktree operations.
+Implementation, review, and verification stay within their respective assignments.
+
+Prefer the checked-in `integration_worker` profile. If it is missing or unusable, the Architect
+records why and may assign a trusted `gpt-6.2-sol` worker with verified `high` effort under the
+same rights. For either writer, record the repository, checkout, allowed writes, applicable base
+and head, and matching review and validation evidence in the Architect's exact handoff. The
+writer verifies that handoff before acting and reports the resulting state.
 
 Use `feat`, `fix`, `perf`, `refactor`, or `revert` only for release-worthy code. Use
 `docs`, `test`, `ci`, `build`, `style`, or `chore` for maintenance so release-plz does
@@ -110,29 +112,33 @@ pull requests, branches, settings, or workflows. An upstream documentation refer
 permission to operate on that upstream repository. A newly discovered checkout is not implicitly
 in scope.
 
-For user-requested work within this scope, the primary agent may create issues, branches, commits,
-pushes, and pull requests and merge verified task-related pull requests without asking for renewed
-approval. This permission does not authorize unrelated backlog work, implementation of
-discussion-only proposals, or expansion of the requested product scope. A later user instruction
-may narrow or revoke this permission.
+An owner assignment for implementation or maintenance covers ordinary decisions, edits, checks,
+and recovery needed for the assigned outcome. Use available tools and approved worker roles and
+models within existing permissions. The assigned Integration writer may synchronize clean Git
+state, manage worktrees safely, resolve in-scope conflicts, clean up verified task resources, and
+handle the issue and PR lifecycle, including branches, commits, pushes, and eligible protected
+merges. Ordinary release preparation and existing automatic Website, documentation, and Pages
+publication through those merges are covered. Explicit task limits and later owner instructions
+take precedence. Unrelated backlog work, discussion-only proposals, and product scope expansion
+remain outside the assignment.
 
-Immediately before merging, read back the exact head commit and verify that the pull request is
-ready, mergeable, independently reviewed, and has every required check successful. Use the normal
-merge method with an exact-head safeguard; never bypass branch protection or use an administrator
-override. Read back the merged state and merge commit, synchronize local `main` with `origin/main`,
-and remove the task's recorded worktrees and verified merged local branches while preserving
-unrelated work.
+Immediately before protected merge or queue admission, Integration reads back the exact head and
+verifies that the PR is ready, mergeable, independently reviewed, and has every required check
+successful. Use the normal protected process with an exact-head safeguard and preserve required
+reviews, CI, environment approvals, and branch protections. Never bypass branch protection or
+use an administrator override. Read back the merged state and merge commit, synchronize clean
+local `main` with `origin/main`, and preserve unrelated work during task cleanup.
 
-This standing permission does not authorize releases, publication, deployment operations, or
-merging release/publication/deployment pull requests; those require a separate explicit request.
-The primary agent owns all Git and GitHub writes. Subagents remain within their assigned task and
-checkout and must not perform those writes.
+Escalate through the Architect for explicit owner approval of deliberate product or image
+releases, manual production deploys, changes to deployment behavior, bypass or changes to
+protections, administrative or security changes, major out-of-scope decisions, and irreversible
+loss of unique work. Route access only the owner can provide through the Architect as well.
 
 ## Agent roles and verification
 
-BoxFerry owns primary-agent and worker-role definitions and model selection. Follow
-[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification)
-when assigning agents to PodmanLens work.
+BoxFerry owns Architect and worker-role definitions and model selection. Follow
+[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#repository-and-github-scope)
+and the Integration handoff above when assigning agents to PodmanLens work.
 
 - Delegate bounded tasks when independent work can usefully proceed in parallel. Define the shared
   contract and explicit repository, checkout, and file ownership before delegation.
@@ -144,11 +150,12 @@ when assigning agents to PodmanLens work.
   concurrent implementation. Research and review remain read-only.
 - The reviewer checks the original requirements and independent expected results, not just agreement
   between the implementation and its tests.
-- After writing finishes, the verifier runs `./scripts/check-all.sh --check`. It reports failures
-  without formatting or editing tracked files; ignored build artifacts and caches are allowed.
+- After writing finishes, the verifier runs the assigned checks and reports failures without
+  formatting or editing tracked files. Use `./scripts/check-all.sh --check` when a complete local
+  run is assigned. Ignored build artifacts and caches are allowed.
 - Run at most one complete gate or heavy runtime suite at a time across the workspace. Agent
-  concurrency does not permit competing builds. The primary agent owns integration, the final
-  complete gate, and every authorized Git or GitHub write.
+  concurrency does not permit competing builds. The Architect reviews the verification evidence
+  for the exact candidate, and the assigned Integration writer owns integration operations.
 
 The default `./scripts/check-all.sh` still formats before checking. `--check` runs the same
 complete gate without source formatting; it is not a reduced test tier. A later edit invalidates

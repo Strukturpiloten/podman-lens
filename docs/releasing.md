@@ -38,6 +38,7 @@ weaken validation. The ordinary `scripts/check-native-release-contract.sh` also 
 
 ## Prepare and review a release
 
+Ordinary release preparation is covered by the [standing authorization](../AGENTS.md#workspace-scope-and-standing-github-authorization).
 Only merged `feat`, `fix`, `perf`, `refactor` and `revert` changes create release proposals.
 Documentation, tests, CI, build tooling and maintenance use non-release commit types.
 Intentional API breaks follow [API stability](api-stability.md), including the next pre-1.0 minor
@@ -54,7 +55,13 @@ before its native-evidence validator runs. No publication credential belongs in 
 
 ## Publish
 
-Merge the reviewed release PR, dispatch the protected workflow, review complete verification, then
-approve the release environment. Shared idempotent crate mechanics retain first-publication policy
-and exact-candidate checks. PodmanLens retains tags, checksum assets, attestations and GitHub release
-creation. crates.io uses trusted publishing; never bootstrap it with a stored token.
+Obtain explicit owner approval through the Architect before opening or merging a deliberate release
+or deployment PR, dispatching the protected Release workflow, manually deploying to production,
+or deliberately publishing a product or image release. The standing authorization covers routine
+release preparation and existing automatic Website, documentation, and Pages publication through
+an authorized ordinary protected merge.
+
+Review complete verification before approving the protected release environment. Shared idempotent
+crate mechanics retain first-publication policy and exact-candidate checks. PodmanLens retains
+tags, checksum assets, attestations and GitHub release creation. crates.io uses trusted publishing.
+Never bootstrap it with a stored token.

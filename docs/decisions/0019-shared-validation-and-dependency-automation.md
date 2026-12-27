@@ -14,8 +14,14 @@ Maintenance prose in the exact `README.md` and `docs/README.md` allowlist uses f
 checks only when complete before/after evidence proves an unambiguous, unchanged code projection.
 Added or deleted allowlisted files, changed or ambiguous code, other maintenance paths and mixed
 source changes retain complete validation. Public guides retain the targeted guide contract;
-`docs/public/development/` retains complete validation. This changes iteration and trusted PR/queue
-selection only: main, manual, release and the final complete local gate remain complete.
+`docs/public/development/` retains complete validation. Main, manual, and release validation
+retain the complete gate.
+
+Ordinary PR creation and updates require applicable changed-file formatting, lint, and whitespace
+checks. Documentation-only changes, including `AGENTS.md`, can use selected file tools and Git.
+The local planner, local tests, and the complete local CI run are optional development tools.
+Explicitly assigned validation and release qualification retain their requirements. Protected
+Required CI continues to validate the exact candidate under trusted PR and queue policy.
 
 API validation explicitly separates purpose. Ordinary CI and local development compare with a
 trusted Git base selected by shared automation; Release and validation-only compare against the

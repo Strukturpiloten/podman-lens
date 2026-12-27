@@ -63,29 +63,26 @@ Rust 2024; the minimum supported compiler is `workspace.package.rust-version` in
 Keep `clippy.toml` and the README aligned with that floor. CI, local, and release checks consume
 the manifest value; the normal development compiler is pinned separately in `rust-toolchain.toml`.
 
-For development feedback, `python3 scripts/validation-plan.py run-local` selects a bounded
-profile from the complete staged, unstaged, and untracked working-tree snapshot. Public guide
-edits run file checks, offline links, and the focused guide contract; code, workflow, policy,
-unknown, and mixed edits fall back to the complete gate. The `--full` flag always runs the
-complete gate. All current public guides are executable documentation because the guide test
-also enforces page inventory and navigation; `--docs-only` therefore rejects them. The local
-task is not pre-publication evidence; run the complete gate after the final edit. CI reads PR classification
-from the trusted base, bootstraps with full validation, and keeps full main, dispatch, and
-release-call validation. Native release conformance remains separate and mandatory.
+Run the applicable formatting, lint, and whitespace checks on the final changed files before each
+commit and before opening or updating an ordinary PR. Documentation-only changes, including `AGENTS.md`,
+can meet this requirement with file tools and Git alone. See the
+[changed-file checks](docs/testing.md#local-validation-before-a-pull-request).
 
-Run the complete gate after the final edit:
+Local tests, the local planner, and the complete local CI run are optional development tools.
+The optional `python3 scripts/validation-plan.py run-local` selects from staged, unstaged, and
+untracked changes. Public guides select file checks, offline links, and the guide contract.
+Code, workflow, policy, unknown, and mixed edits fall back to the complete gate, as does `--full`.
+The guide contract checks page inventory and navigation, so `--docs-only` rejects public guide edits.
 
-```shell
-./scripts/check-all.sh
-```
-
-Focused commands are listed in `docs/testing.md`. The complete gate is required before a commit
-or pull request.
+Follow explicit task-specific validation and the [release process](docs/releasing.md) for
+pre-publication qualification. Protected Required CI reads PR and queue classification from the
+trusted base and bootstraps with full validation. Main, manual dispatch, and release calls retain
+complete validation. Native release conformance remains mandatory.
 
 ## Git and GitHub workflow
 
-The primary agent owns issue creation, branches, final integration, the complete validation
-gate, staging, commit, push, pull request creation, and GitHub readback. Workers may research,
+The primary agent owns issue creation, branches, final integration, final validation, staging,
+commit, push, pull request creation, and GitHub readback. Workers may research,
 implement bounded changes, or verify, but never commit, push, publish, tag, or create GitHub
 objects.
 
@@ -144,11 +141,12 @@ when assigning agents to PodmanLens work.
   concurrent implementation. Research and review remain read-only.
 - The reviewer checks the original requirements and independent expected results, not just agreement
   between the implementation and its tests.
-- After writing finishes, the verifier runs `./scripts/check-all.sh --check`. It reports failures
-  without formatting or editing tracked files; ignored build artifacts and caches are allowed.
+- After writing finishes, the verifier runs the assigned checks and reports failures without
+  formatting or editing tracked files. Use `./scripts/check-all.sh --check` when a complete local
+  run is assigned. Ignored build artifacts and caches are allowed.
 - Run at most one complete gate or heavy runtime suite at a time across the workspace. Agent
-  concurrency does not permit competing builds. The primary agent owns integration, the final
-  complete gate, and every authorized Git or GitHub write.
+  concurrency does not permit competing builds. The primary agent owns integration, final
+  validation, and every authorized Git or GitHub write.
 
 The default `./scripts/check-all.sh` still formats before checking. `--check` runs the same
 complete gate without source formatting; it is not a reduced test tier. A later edit invalidates

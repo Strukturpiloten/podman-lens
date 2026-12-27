@@ -3,19 +3,15 @@
 Captured-native tests are deterministic and offline. Live API conformance is explicitly opt-in
 for development and mandatory for Release.
 
-## Complete gate
+## Local validation before a pull request
 
-Run after the final edit:
+Ordinary PR creation and updates require applicable changed-file formatting, lint, and whitespace
+checks. Documentation-only changes, including `AGENTS.md`, can use
+[file tools and Git](../CONTRIBUTING.md#development-loop) alone.
 
-```console
-./scripts/check-all.sh
-```
-
-`python3 scripts/validation-plan.py run-local` provides bounded public-guide file/link and
-guide-contract feedback. Mixed, unknown, policy and code changes, and `--full`, retain complete
-validation; `--docs-only` cannot bypass checks. PR/queue plans use trusted-base policy; Required CI
-accepts only successful selected jobs and planned skips. Main, manual and Release remain complete.
-Local modes reject external `CARGO_TARGET_DIR`.
+Local tests, planning, and full local CI are optional. Local modes reject external `CARGO_TARGET_DIR`.
+PR and queue plans use trusted-base policy. Required CI accepts successful selected jobs and
+planned skips. Main, manual, and Release remain complete.
 
 Locked Python owns uv, Ruff and ty. Hosted CI adds Dev Container qualification without
 changing existing jobs or local source checks. The trusted seed retains its plan and requires an
@@ -171,8 +167,8 @@ public compatibility guidance together; keep mutable row counts out of prose.
 ## Agent-assisted verification
 
 [PodmanLens agent guidance](../AGENTS.md#agent-roles-and-verification) links to the canonical
-BoxFerry role definitions. Verifiers run `./scripts/check-all.sh --check`; the primary owns final
-validation. Neither authorizes publication.
+BoxFerry role definitions. Verifiers use `./scripts/check-all.sh --check` for assigned full runs,
+and the primary owns final validation. Publication requires separate approval.
 Shell-runner tests target Linux; macOS has no runner evidence.
 
 The fuller BoxFerry consumer remains ignored and cannot discover an ambient socket. Invoke it

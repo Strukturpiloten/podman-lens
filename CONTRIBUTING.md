@@ -33,20 +33,21 @@ the selected installation for offline checks in a read-only checkout.
 ## Development loop
 
 1. Make one focused change.
-2. Add positive and negative tests.
+2. Add positive and negative tests for changes to supported behavior and capability boundaries.
 3. Update native evidence, catalogues, schemas, and documentation when their contracts change.
-4. Run the complete gate:
+4. Run the [applicable formatting, lint, and whitespace checks](docs/testing.md#local-validation-before-a-pull-request)
+   on the final changed files before each commit and before opening or updating an ordinary PR.
 
-   ```console
-   ./scripts/check-all.sh
-   ```
+Include committed, staged, unstaged, and new files intended for the PR. Repeat the applicable
+checks after edits. For documentation-only changes, including `AGENTS.md`, pass the changed files
+to the pinned Markdown tools above. Use `git diff --check` for working-tree whitespace and check
+the staged and committed portions of the proposed diff where applicable.
 
-The gate formats tracked files, checks Rust and repository policies, runs tests and doctests,
-builds Rustdoc, verifies the package, audits dependencies, and checks local documentation links.
-Any edit after a successful final run invalidates that result.
+Local tests and the complete local CI run are optional for ordinary PRs. Follow explicitly
+assigned validation and the [release process](docs/releasing.md) where applicable.
 
-Use `scripts/check-files.sh --fix` for Markdown, JSON, YAML, TOML, and shell formatting while
-working.
+For broader formatting while working, use `scripts/check-files.sh --fix` for Markdown, JSON,
+YAML, TOML, and shell files.
 
 ## Evidence and fixture rules
 

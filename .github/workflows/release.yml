@@ -79,10 +79,10 @@ jobs:
     if: needs.deterministic.result == 'success'
     permissions:
       contents: read
-    uses: Strukturpiloten/boxferry/.github/workflows/shared-rust-semver.yml@754178db94b3d035dd662ddf29c03c8d2ec436d7 # automation-v1 interface v1
+    uses: Strukturpiloten/boxferry/.github/workflows/shared-rust-semver.yml@b930fad8a9e8d292c1be72611c8a01e54eba5c50 # automation-v1 interface v1
     with:
       candidate_sha: ${{ github.sha }}
-      automation_sha: 754178db94b3d035dd662ddf29c03c8d2ec436d7
+      automation_sha: b930fad8a9e8d292c1be72611c8a01e54eba5c50
       policy_sha: ${{ github.sha }}
       config_path: scripts/validation-policy.json
       package: podman-lens
@@ -157,7 +157,7 @@ jobs:
         with:
           repository: Strukturpiloten/boxferry
           # renovate: datasource=github-digest depName=Strukturpiloten/boxferry currentValue=automation-v1
-          ref: 754178db94b3d035dd662ddf29c03c8d2ec436d7
+          ref: b930fad8a9e8d292c1be72611c8a01e54eba5c50
           path: _automation
           persist-credentials: false
       - name: Install locked shared Python tooling
@@ -227,7 +227,7 @@ jobs:
         uses: ./_automation/.github/actions/shared-crate-publish
         with:
           candidate-sha: ${{ github.sha }}
-          automation-sha: 754178db94b3d035dd662ddf29c03c8d2ec436d7
+          automation-sha: b930fad8a9e8d292c1be72611c8a01e54eba5c50
           release-config: ${{ github.workspace }}/.github/release-policy.json
           package: podman-lens
           validation-sha: ${{ needs.shared-release-gate.outputs.candidate_sha }}
@@ -244,10 +244,10 @@ jobs:
     if: always()
     permissions:
       contents: read
-    uses: Strukturpiloten/boxferry/.github/workflows/shared-release-validation.yml@754178db94b3d035dd662ddf29c03c8d2ec436d7 # automation-v1 interface v1
+    uses: Strukturpiloten/boxferry/.github/workflows/shared-release-validation.yml@b930fad8a9e8d292c1be72611c8a01e54eba5c50 # automation-v1 interface v1
     with:
       candidate_sha: ${{ github.sha }}
-      automation_sha: 754178db94b3d035dd662ddf29c03c8d2ec436d7
+      automation_sha: b930fad8a9e8d292c1be72611c8a01e54eba5c50
       policy_sha: ${{ github.sha }}
       config_path: .github/release-policy.json
       needs_json: ${{ toJSON(needs) }}
@@ -261,10 +261,10 @@ jobs:
       needs.shared-release-gate.outputs.candidate_sha == github.sha
     permissions:
       contents: read
-    uses: Strukturpiloten/boxferry/.github/workflows/shared-release-inventory.yml@754178db94b3d035dd662ddf29c03c8d2ec436d7 # automation-v1 interface v1
+    uses: Strukturpiloten/boxferry/.github/workflows/shared-release-inventory.yml@b930fad8a9e8d292c1be72611c8a01e54eba5c50 # automation-v1 interface v1
     with:
       candidate_sha: ${{ github.sha }}
-      automation_sha: 754178db94b3d035dd662ddf29c03c8d2ec436d7
+      automation_sha: b930fad8a9e8d292c1be72611c8a01e54eba5c50
       policy_sha: ${{ github.sha }}
       config_path: .github/release-policy.json
       validation_sha: ${{ needs.shared-release-gate.outputs.candidate_sha }}

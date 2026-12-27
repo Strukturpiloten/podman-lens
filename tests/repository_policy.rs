@@ -1542,7 +1542,7 @@ fn boxferry_owns_agent_definitions() -> Result<(), std::io::Error> {
     let instructions = fs::read_to_string("AGENTS.md")?;
     assert!(
         instructions
-            .contains("https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification")
+            .contains("https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#repository-and-github-scope")
     );
     assert!(
         !Path::new(".codex/config.toml").exists(),
@@ -1558,7 +1558,7 @@ fn boxferry_owns_agent_definitions() -> Result<(), std::io::Error> {
 
     let testing = fs::read_to_string("docs/testing.md")?;
     assert!(testing.contains("../AGENTS.md#agent-roles-and-verification"));
-    assert!(testing.contains("the primary owns final"));
+    assert!(testing.contains("the Architect reviews final evidence"));
     assert!(testing.contains("`./scripts/check-all.sh --check`"));
     Ok(())
 }
@@ -1566,9 +1566,23 @@ fn boxferry_owns_agent_definitions() -> Result<(), std::io::Error> {
 #[test]
 fn standing_github_authorization_stays_scoped_and_guarded() -> Result<(), Box<dyn std::error::Error>> {
     let instructions = fs::read_to_string("AGENTS.md")?;
-    let (_, authorization) = instructions
+    let (workflow, authorization) = instructions
         .split_once("## Workspace scope and standing GitHub authorization")
         .ok_or("missing standing authorization section")?;
+    let (_, workflow) = workflow
+        .split_once("## Git and GitHub workflow")
+        .ok_or("missing Git and GitHub workflow section")?;
+    let workflow = workflow.split_whitespace().collect::<Vec<_>>().join(" ");
+    for required in [
+        "One recorded Integration writer owns each task's assigned Git, GitHub, and worktree operations",
+        "Prefer the checked-in `integration_worker` profile",
+        "If it is missing or unusable, the Architect records why",
+        "trusted `gpt-6.2-sol` worker with verified `high` effort under the same rights",
+        "repository, checkout, allowed writes, applicable base and head, and matching review and validation evidence",
+        "Architect's exact handoff",
+    ] {
+        assert!(workflow.contains(required), "missing Integration boundary: {required}");
+    }
     let (authorization, _) = authorization
         .split_once("## Agent roles and verification")
         .ok_or("missing agent roles section")?;
@@ -1592,26 +1606,33 @@ fn standing_github_authorization_stays_scoped_and_guarded() -> Result<(), Box<dy
     for required in [
         "Do not work on or modify any repository outside this explicit allowlist",
         "A newly discovered checkout is not implicitly in scope",
-        "For user-requested work within this scope",
-        "merge verified task-related pull requests without asking for renewed approval",
-        "does not authorize unrelated backlog work",
+        "An owner assignment for implementation or maintenance covers ordinary decisions, edits, checks, and recovery",
+        "approved worker roles and models within existing permissions",
+        "synchronize clean Git state, manage worktrees safely, resolve in-scope conflicts, clean up verified task resources",
+        "issue and PR lifecycle, including branches, commits, pushes, and eligible protected merges",
+        "Ordinary release preparation and existing automatic Website, documentation, and Pages publication through those merges are covered",
+        "Explicit task limits and later owner instructions take precedence",
+        "Unrelated backlog work",
         "discussion-only proposals",
-        "expansion of the requested product scope",
-        "A later user instruction may narrow or revoke this permission",
-        "read back the exact head commit",
+        "product scope expansion remain outside the assignment",
+        "Immediately before protected merge or queue admission, Integration reads back the exact head",
         "ready, mergeable, independently reviewed",
         "every required check successful",
         "exact-head safeguard",
-        "never bypass branch protection or use an administrator override",
-        "does not authorize releases, publication, deployment operations",
-        "merging release/publication/deployment pull requests",
-        "Subagents remain within their assigned task and checkout and must not perform those writes",
+        "reviews, CI, environment approvals, and branch protections",
+        "Never bypass branch protection or use an administrator override",
+        "Escalate through the Architect for explicit owner approval",
+        "deliberate product or image releases, manual production deploys, changes to deployment behavior",
+        "bypass or changes to protections, administrative or security changes, major out-of-scope decisions",
+        "irreversible loss of unique work",
+        "Route access only the owner can provide through the Architect",
     ] {
         assert!(policy.contains(required), "missing authorization boundary: {required}");
     }
     assert!(!instructions.contains("does not authorize a merge"));
     assert!(!instructions.contains("Merge only when the user explicitly authorizes"));
     assert!(!instructions.contains("default stopping point"));
+    assert!(!instructions.contains("The primary agent owns all Git and GitHub writes"));
     Ok(())
 }
 

@@ -5,6 +5,12 @@ All notable changes to PodmanLens are documented here. The project follows the p
 
 ## [Unreleased]
 
+### Fixed
+
+- Require patched URL and JSON dependencies for downstream builds. The minimum versions are
+  `url` 2.5.9 (RUSTSEC-2026-0592) and `serde_json` 1.0.157 (RUSTSEC-2026-0649 and
+  RUSTSEC-2026-0650).
+
 ## [0.3.0](https://github.com/Strukturpiloten/podman-lens/compare/v0.2.5...v0.3.0) - 2026-10-27
 
 ### Changed

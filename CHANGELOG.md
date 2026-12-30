@@ -5,6 +5,8 @@ All notable changes to PodmanLens are documented here. The project follows the p
 
 ## [Unreleased]
 
+## [0.3.1](https://github.com/Strukturpiloten/podman-lens/compare/v0.3.0...v0.3.1) - 2026-12-30
+
 ### Fixed
 
 - Require patched URL and JSON dependencies for downstream builds. The minimum versions are

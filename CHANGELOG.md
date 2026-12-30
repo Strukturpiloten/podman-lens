@@ -5,6 +5,17 @@ All notable changes to PodmanLens are documented here. The project follows the p
 
 ## [Unreleased]
 
+### Fixed
+
+- Require patched URL and JSON dependencies for downstream builds. The minimum versions are
+  `url` 2.5.9 (RUSTSEC-2026-0592) and `serde_json` 1.0.157 (RUSTSEC-2026-0649 and
+  RUSTSEC-2026-0650).
+- When upgrading from 0.3.0, change any exact `Cargo.toml` pin below one of these minimums
+  to the corresponding minimum first. If your manifest allows the new versions and your
+  `Cargo.lock` still selects older versions, run `cargo update --package url --package serde_json`
+  in your project. The tested update selected `url` 2.5.9, `serde_json` 1.0.157, and
+  `url`'s dependency `form_urlencoded` 1.2.3.
+
 ## [0.3.0](https://github.com/Strukturpiloten/podman-lens/compare/v0.2.5...v0.3.0) - 2026-10-27
 
 ### Changed
